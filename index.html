@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Mannu PDF Maker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #4cc9f0;
+            --bg-dark: #0a1128;
+            --bg-card: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #b8c1ec;
+            --success: #4ade80;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --glass: rgba(255, 255, 255, 0.05);
+            --radius: 20px;
+            --radius-sm: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 50%, #16213e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(67, 97, 238, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(114, 9, 183, 0.15) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 0 30px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo i {
+            font-size: 32px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Main Card */
+        .main-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 40px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .page-count {
+            background: rgba(67, 97, 238, 0.2);
+            color: var(--accent);
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Pages Container */
+        .pages-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .page-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-sm);
+            border: 2px dashed var(--border);
+            padding: 25px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .page-card:hover {
+            border-color: rgba(67, 97, 238, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-label {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon:hover {
+            background: rgba(67, 97, 238, 0.2);
+            color: var(--accent);
+            transform: scale(1.1);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .upload-input {
+            display: none;
+        }
+
+        /* Preview */
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .preview-item:hover .preview-remove {
+            opacity: 1;
+        }
+
+        /* Buttons */
+        .btn-add-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 18px;
+            background: rgba(67, 97, 238, 0.1);
+            border: 2px dashed var(--primary);
+            border-radius: var(--radius-sm);
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 40px;
+        }
+
+        .btn-add-page:hover {
+            background: rgba(67, 97, 238, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 22px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(67, 97, 238, 0.4);
+        }
+
+        .btn-download:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-download::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .btn-download:hover::after {
+            left: 100%;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 15px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--accent);
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 17, 40, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .header {
+                padding: 30px 0 20px;
+            }
+            
+            h1 {
+                font-size: 36px;
+            }
+            
+            .main-card {
+                padding: 25px;
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .features {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .preview-item {
+                width: 100px;
+                height: 100px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 30px;
+            }
+            
+            .subtitle {
+                font-size: 16px;
+            }
+            
+            .main-card {
+                padding: 20px;
+            }
+            
+            .btn-download, .btn-add-page {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Creating your PDF...</div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <h1>Mannu PDF Maker</h1>
+            <p class="subtitle">Convert Images to PDF in Perfect Order</p>
+        </header>
+
+        <!-- Main Card -->
+        <main class="main-card">
+            <div class="card-header">
+                <h2 class="card-title">Your PDF Pages</h2>
+                <div class="page-count"><span id="pageCount">1</span> Page(s)</div>
+            </div>
+
+            <!-- Pages Container -->
+            <div class="pages-container" id="pagesContainer">
+                <!-- Page 1 (Default) -->
+                <div class="page-card" data-page="1">
+                    <div class="page-header">
+                        <div class="page-label">Page 1</div>
+                        <div class="page-actions">
+                            <button class="btn-icon" title="Clear Images" onclick="clearPageImages(1)">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Upload Area -->
+                    <div class="upload-area" onclick="triggerUpload(1)">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="upload-text">Click or Drag & Drop Images</div>
+                        <div class="upload-hint">JPG, PNG supported • Multiple images allowed</div>
+                        <input type="file" class="upload-input" id="upload-1" accept="image/*" multiple onchange="handleImageUpload(this, 1)">
+                    </div>
+                    
+                    <!-- Preview Container -->
+                    <div class="preview-container" id="preview-1"></div>
+                </div>
+            </div>
+
+            <!-- Add Page Button -->
+            <button class="btn-add-page" onclick="addNewPage()">
+                <i class="fas fa-plus-circle"></i>
+                Add New Page
+            </button>
+
+            <!-- Download Button -->
+            <button class="btn-download" onclick="generatePDF()">
+                <i class="fas fa-download"></i>
+                Download Merged PDF
+            </button>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-bolt"></i>
+                    <span>Fast Processing</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-lock"></i>
+                    <span>Secure & Offline</span>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>No Data Upload</span>
+                </div>
+            </div>
+            <div>© 2023 Mannu PDF Maker – Fast • Secure • Offline</div>
+        </footer>
+    </div>
+
+    <script>
+        // Global variables
+        let pageCount = 1;
+        const pageImages = new Map(); // Store images for each page
+        
+        // Initialize with empty array for page 1
+        pageImages.set(1, []);
+
+        // Trigger file upload for a page
+        function triggerUpload(pageNumber) {
+            document.getElementById(`upload-${pageNumber}`).click();
+        }
+
+        // Handle image upload
+        function handleImageUpload(input, pageNumber) {
+            const files = input.files;
+            if (!files.length) return;
+            
+            const previewContainer = document.getElementById(`preview-${pageNumber}`);
+            const currentImages = pageImages.get(pageNumber) || [];
+            
+            // Process each file
+            for (const file of files) {
+                if (!file.type.match('image.*')) continue;
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Add to images array
+                    currentImages.push({
+                        id: Date.now() + Math.random(),
+                        dataUrl: e.target.result,
+                        name: file.name
+                    });
+                    
+                    pageImages.set(pageNumber, currentImages);
+                    
+                    // Update preview
+                    renderPreview(pageNumber);
+                    
+                    // Update page count display
+                    document.getElementById('pageCount').textContent = pageCount;
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // Reset input to allow uploading same files again
+            input.value = '';
+        }
+
+        // Render preview for a page
+        function renderPreview(pageNumber) {
+            const previewContainer = document.getElementById(`preview-${pageNumber}`);
+            const images = pageImages.get(pageNumber) || [];
+            
+            if (images.length === 0) {
+                previewContainer.innerHTML = '';
+                return;
+            }
+            
+            let previewHTML = '';
+            images.forEach((img, index) => {
+                previewHTML += `
+                    <div class="preview-item">
+                        <img src="${img.dataUrl}" alt="Image ${index + 1}">
+                        <div class="preview-remove" onclick="removeImage(${pageNumber}, ${index})">
+                            <i class="fas fa-times"></i>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            previewContainer.innerHTML = previewHTML;
+        }
+
+        // Remove an image from a page
+        function removeImage(pageNumber, imageIndex) {
+            const images = pageImages.get(pageNumber) || [];
+            images.splice(imageIndex, 1);
+            pageImages.set(pageNumber, images);
+            renderPreview(pageNumber);
+        }
+
+        // Clear all images from a page
+        function clearPageImages(pageNumber) {
+            pageImages.set(pageNumber, []);
+            renderPreview(pageNumber);
+        }
+
+        // Add a new page
+        function addNewPage() {
+            pageCount++;
+            
+            // Update page count display
+            document.getElementById('pageCount').textContent = pageCount;
+            
+            // Initialize empty array for new page
+            pageImages.set(pageCount, []);
+            
+            // Create new page element
+            const pagesContainer = document.getElementById('pagesContainer');
+            const newPage = document.createElement('div');
+            newPage.className = 'page-card';
+            newPage.setAttribute('data-page', pageCount);
+            newPage.style.animation = 'fadeInUp 0.5s ease-out';
+            
+            newPage.innerHTML = `
+                <div class="page-header">
+                    <div class="page-label">Page ${pageCount}</div>
+                    <div class="page-actions">
+                        <button class="btn-icon" title="Clear Images" onclick="clearPageImages(${pageCount})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        ${pageCount > 1 ? `
+                            <button class="btn-icon" title="Remove Page" onclick="removePage(${pageCount})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+                
+                <div class="upload-area" onclick="triggerUpload(${pageCount})">
+                    <div class="upload-icon">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <div class="upload-text">Click or Drag & Drop Images</div>
+                    <div class="upload-hint">JPG, PNG supported • Multiple images allowed</div>
+                    <input type="file" class="upload-input" id="upload-${pageCount}" accept="image/*" multiple onchange="handleImageUpload(this, ${pageCount})">
+                </div>
+                
+                <div class="preview-container" id="preview-${pageCount}"></div>
+            `;
+            
+            pagesContainer.appendChild(newPage);
+            
+            // Scroll to new page
+            setTimeout(() => {
+                newPage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // Remove a page
+        function removePage(pageNumber) {
+            if (pageNumber <= 1) return;
+            
+            const pageToRemove = document.querySelector(`[data-page="${pageNumber}"]`);
+            if (pageToRemove) {
+                // Remove with animation
+                pageToRemove.style.transform = 'translateX(-100%)';
+                pageToRemove.style.opacity = '0';
+                
+                setTimeout(() => {
+                    pageToRemove.remove();
+                    
+                    // Update pageImages map
+                    pageImages.delete(pageNumber);
+                    
+                    // Reindex remaining pages
+                    const pages = document.querySelectorAll('.page-card');
+                    pages.forEach((page, index) => {
+                        const newPageNumber = index + 1;
+                        page.setAttribute('data-page', newPageNumber);
+                        
+                        // Update elements inside
+                        const label = page.querySelector('.page-label');
+                        if (label) label.textContent = `Page ${newPageNumber}`;
+                        
+                        const uploadBtn = page.querySelector('.upload-area');
+                        if (uploadBtn) uploadBtn.setAttribute('onclick', `triggerUpload(${newPageNumber})`);
+                        
+                        const fileInput = page.querySelector('.upload-input');
+                        if (fileInput) {
+                            fileInput.id = `upload-${newPageNumber}`;
+                            fileInput.setAttribute('onchange', `handleImageUpload(this, ${newPageNumber})`);
+                        }
+                        
+                        const previewContainer = page.querySelector('.preview-container');
+                        if (previewContainer) previewContainer.id = `preview-${newPageNumber}`;
+                        
+                        const clearBtn = page.querySelector('.page-actions button[title="Clear Images"]');
+                        if (clearBtn) clearBtn.setAttribute('onclick', `clearPageImages(${newPageNumber})`);
+                        
+                        const removeBtn = page.querySelector('.page-actions button[title="Remove Page"]');
+                        if (removeBtn) {
+                            if (newPageNumber > 1) {
+                                removeBtn.style.display = 'block';
+                                removeBtn.setAttribute('onclick', `removePage(${newPageNumber})`);
+                            } else {
+                                removeBtn.style.display = 'none';
+                            }
+                        }
+                    });
+                    
+                    // Update pageCount
+                    pageCount = pages.length;
+                    document.getElementById('pageCount').textContent = pageCount;
+                }, 300);
+            }
+        }
+
+        // Generate PDF
+        async function generatePDF() {
+            // Check if any images are uploaded
+            let totalImages = 0;
+            for (let i = 1; i <= pageCount; i++) {
+                totalImages += (pageImages.get(i) || []).length;
+            }
+            
+            if (totalImages === 0) {
+                alert("Please upload at least one image before generating PDF.");
+                return;
+            }
+            
+            // Show loading
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF("p", "mm", "a4");
+                
+                let isFirstPage = true;
+                
+                // Process each page in order
+                for (let pageNum = 1; pageNum <= pageCount; pageNum++) {
+                    const images = pageImages.get(pageNum) || [];
+                    
+                    // Process each image in the page
+                    for (const image of images) {
+                        if (!isFirstPage) {
+                            pdf.addPage();
+                        }
+                        
+                        const img = new Image();
+                        img.src = image.dataUrl;
+                        
+                        await new Promise(resolve => {
+                            img.onload = function() {
+                                const pageWidth = pdf.internal.pageSize.getWidth();
+                                const pageHeight = pdf.internal.pageSize.getHeight();
+                                
+                                const imgRatio = img.width / img.height;
+                                const pageRatio = pageWidth / pageHeight;
+                                
+                                let width, height;
+                                
+                                if (imgRatio > pageRatio) {
+                                    width = pageWidth;
+                                    height = pageWidth / imgRatio;
+                                } else {
+                                    height = pageHeight;
+                                    width = pageHeight * imgRatio;
+                                }
+                                
+                                const x = (pageWidth - width) / 2;
+                                const y = (pageHeight - height) / 2;
+                                
+                                pdf.addImage(img, "JPEG", x, y, width, height);
+                                isFirstPage = false;
+                                resolve();
+                            };
+                            
+                            img.onerror = function() {
+                                console.error("Failed to load image:", image.name);
+                                resolve(); // Skip this image
+                            };
+                        });
+                    }
+                }
+                
+                // Save the PDF
+                pdf.save("mannu-pdf-maker.pdf");
+                
+            } catch (error) {
+                console.error("PDF Generation Error:", error);
+                alert("An error occurred while generating the PDF. Please try again.");
+            } finally {
+                // Hide loading
+                loading.classList.remove('active');
+            }
+        }
+
+        // Add drag and drop functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadAreas = document.querySelectorAll('.upload-area');
+            
+            uploadAreas.forEach(area => {
+                area.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--primary)';
+                    this.style.background = 'rgba(67, 97, 238, 0.1)';
+                });
+                
+                area.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                    this.style.background = '';
+                });
+                
+                area.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                    this.style.background = '';
+                    
+                    const pageNumber = parseInt(this.closest('.page-card').getAttribute('data-page'));
+                    const input = document.getElementById(`upload-${pageNumber}`);
+                    
+                    if (input && e.dataTransfer.files.length) {
+                        input.files = e.dataTransfer.files;
+                        handleImageUpload(input, pageNumber);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
